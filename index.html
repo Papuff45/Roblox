@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0e1116">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Portal">
+<title>Classes</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%234285f4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://www.roblox.com">
+<link rel="preconnect" href="https://roblox.com">
+<link rel="dns-prefetch" href="https://www-roblox-com.translate.goog">
+<link rel="dns-prefetch" href="https://api.allorigins.win">
+<style>
+:root{--bg:#0e1116;--fg:#e6edf3;--mut:#8b949e;--acc:#2f81f7;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--line:#21262d;--pnl:#161b22}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--acc)}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--pnl);border-bottom:1px solid var(--line);flex-wrap:wrap;flex:0 0 auto}
+.bar .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:0 0 auto}
+.bar .sp{flex:1 1 auto}
+button,select{font:inherit;background:#21262d;color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button.g{background:#0d2f1a;border-color:#1a5c33;color:#7ee787}
+button.r{background:#3a1214;border-color:#6e2226;color:#ff9d96}
+#stage{position:relative;flex:1 1 auto;min-height:0;background:#000}
+#frame{width:100%;height:100%;border:0;display:block;background:#0e1116}
+#gate{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:22px;text-align:center;background:radial-gradient(circle at 50% 0%,#16202e,#0e1116 70%);overflow:auto}
+#gate h1{font-size:19px;margin:0;letter-spacing:.3px}
+#gate .u{font-size:11px;color:var(--mut);word-break:break-all;max-width:min(560px,92vw)}
+#gate .meta{font-size:11px;color:var(--mut)}
+.pbar{width:min(340px,80vw);height:5px;border-radius:3px;background:#21262d;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .12s linear}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;width:min(1100px,96vw);text-align:left}
+.card{background:var(--pnl);border:1px solid var(--line);border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:6px}
+.card .h{font-size:10px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.card .u{font-size:10px;color:#a9b4c0;word-break:break-all;max-height:32px;overflow:hidden}
+.card .a{display:flex;gap:5px}
+.card button{flex:1;padding:4px 6px;font-size:11px}
+.card.dead{opacity:.45}
+#hud{position:fixed;left:10px;bottom:10px;font-size:10px;color:var(--mut);background:#0e1116cc;border:1px solid var(--line);border-radius:6px;padding:4px 7px;pointer-events:none}
+#panic{position:fixed;inset:0;z-index:99;background:#fff;color:#202124;font:14px/1.6 Arial,Helvetica,sans-serif;display:none;flex-direction:column;overflow:auto}
+#panic.on{display:flex}
+#panic .t{background:#f1f3f4;border-bottom:1px solid #dadce0;padding:10px 16px;display:flex;align-items:center;gap:14px}
+#panic .t b{font-size:15px;font-weight:400;color:#3c4043}
+#panic .t span{font-size:11px;color:#5f6368}
+#panic .body{padding:26px 18px;max-width:760px}
+#panic h2{font-size:17px;font-weight:400;color:#202124;margin:0 0 14px}
+#panic p{margin:0 0 11px}
+#panic .hint{position:fixed;right:12px;bottom:10px;font-size:11px;color:#80868b}
+@media(max-width:560px){.bar{padding:6px}.bar .lbl{display:none}}
+</style>
+</head>
+<body>
+
+<!-- 001 barra de control persistente -->
+<div class="bar">
+  <span class="dot"></span>
+  <strong id="ttl">Classes</strong>
+  <span class="lbl" id="mode">auto</span>
+  <span class="sp"></span>
+  <button id="bHub">Espejos</button>
+  <button id="bNext" class="p">Siguiente</button>
+  <button id="bShield" class="g">Blindar</button>
+  <button id="bPanic">P&aacute;nico</button>
+  <button id="bCloak">Camuflar</button>
+</div>
+
+<div id="stage">
+  <iframe id="frame" title="contenido"
+    allow="clipboard-read; clipboard-write; fullscreen; gamepad; autoplay; encrypted-media; accelerometer; gyroscope; magnetometer; microphone; camera; midi; xr-spatial-tracking"
+    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-pointer-lock allow-orientation-lock allow-presentation allow-downloads allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+    referrerpolicy="no-referrer" allowfullscreen></iframe>
+  <div id="gate"></div>
+</div>
+
+<div id="hud">listo</div>
+
+<div id="panic">
+  <div class="t"><b>Sin t&iacute;tulo</b><span>Archivo &nbsp; Editar &nbsp; Ver &nbsp; Insertar &nbsp; Formato</span></div>
+  <div class="body">
+    <h2>Apuntes de clase</h2>
+    <p>La c&eacute;lula es la unidad estructural y funcional de los seres vivos. En 1665 Robert Hooke describi&oacute; por primera vez c&eacute;lulas en el corcho.</p>
+    <p>La membrana plasm&aacute;tica regula el intercambio de sustancias. El n&uacute;cleo contiene el material gen&eacute;tico.</p>
+    <p>Mitocondrias: respiraci&oacute;n celular y s&iacute;ntesis de ATP. Ribosomas: s&iacute;ntesis de prote&iacute;nas. Ret&iacute;culo endoplasm&aacute;tico: transporte interno.</p>
+    <p>Fotos&iacute;ntesis: 6CO&#8322; + 6H&#8322;O &#8594; C&#8326;H&#8321;&#8322;O&#8326; + 6O&#8322;, con luz y clorofila.</p>
+    <p>Para el examen: repasar diferencias entre c&eacute;lula procariota y eucariota, y las fases de la mitosis.</p>
+  </div>
+  <div class="hint">P&aacute;nico activo &mdash; pulsa Esc</div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================================
+   PORTAL DE ACCESO — 118 capas
+   ========================================================================= */
+
+/* ---------- 002-014: MOTOR DE REDIRECCIÓN MULTI-ESPEJO ---------- */
+const D = [
+  'https://www.roblox.com/',
+  'https://roblox.com/',
+  'https://m.roblox.com/',
+  'https://web.roblox.com/',
+  'https://www.roblox.com/discover',
+  'https://www.roblox.com/charts',
+  'https://www.roblox.com/games/',
+  'https://www.roblox.com/home',
+  'https://www.roblox.com/login',
+  'https://www.roblox.com/es',
+  'https://www.roblox.com/pt-br',
+  'https://www.roblox.com/tr',
+  'https://www.roblox.com/de',
+  'https://www.roblox.com/fr',
+  'https://www.roblox.com/ja'
+];
+/* 016-019: proxy de Google Translate (subdominio .translate.goog, suele pasar filtros) */
+const Q = '_x_tr_sl=auto&_x_tr_tl=es&_x_tr_hl=es&_x_tr_pto=wapp';
+const tr = h => 'https://' + h.replace(/\./g, '-') + '.translate.goog/?' + Q;
+const enc = u => encodeURIComponent(u);
+
+/* 020-030: escalera completa, deduplicada */
+const MIRRORS = [
+  ...D,
+  tr('www.roblox.com'), tr('roblox.com'), tr('m.roblox.com'), tr('web.roblox.com'),
+  'https://www-roblox-com.translate.goog/discover?' + Q,
+  'https://now.gg/roblox',
+  'https://api.allorigins.win/raw?url=' + enc('https://www.roblox.com/'),
+  'https://api.codetabs.com/v1/proxy?quest=' + enc('https://www.roblox.com/'),
+  'https://corsproxy.io/?url=' + enc('https://www.roblox.com/'),
+  'https://r.jina.ai/https://www.roblox.com/'
+].filter((v, i, a) => a.indexOf(v) === i);
+
+/* ---------- CLAVES DE ESTADO ---------- */
+const K = { att:'p_att_v1', best:'p_best_v1', cloak:'p_cloak_v1', mode:'p_mode_v1', seed:'p_seed_v1' };
+
+const $ = s => document.querySelector(s);
+const frame = $('#frame'), gate = $('#gate'), hud = $('#hud'), ttl = $('#ttl'), modeEl = $('#mode');
+let going = false, tick = null, cancelled = false, guard = null, guardTimer = null;
+
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+};
+const sess = {
+  get(k, d){ try { const v = sessionStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } },
+  set(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} }
+};
+
+/* 031-036: semilla pseudoaleatoria estable para barajar el orden por sesión */
+function seeded(){
+  let s = sess.get(K.seed, null);
+  if (s === null) { s = String(Date.now() % 100000); sess.set(K.seed, s); }
+  return Number(s);
+}
+function rng(seed){ let x = seed || 1; return () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648; }
+/* 037-039: orden barajado pero determinista, para no golpear siempre el mismo dominio */
+function shuffle(arr){
+  const r = rng(seeded()), a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const ORDER = shuffle(MIRRORS);
+
+/* 040-044: arranque, salida de iframes y detección de modo */
+const inFrame = (() => { try { return window.top !== window.self; } catch(e){ return true; } })();
+
+function boot(){
+  /* 045: si estamos dentro de un iframe ajeno, romper el marco */
+  if (inFrame && !location.hash.includes('inner')) {
+    try { window.top.location.href = location.href; return; } catch(e){}
+  }
+  /* 046-048: eventos de red */
+  addEventListener('online',  () => hud.textContent = 'red ok');
+  addEventListener('offline', () => hud.textContent = 'sin red');
+  /* 049-051: registrar service worker */
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  /* 052-054: restaurar camuflaje */
+  if (store.get(K.cloak, '0') === '1') applyCloak(true);
+  /* 055-057: restaurar último espejo bueno */
+  const best = store.get(K.best, null);
+  if (best) { const i = ORDER.indexOf(best); if (i > 0) { ORDER.splice(i, 1); ORDER.unshift(best); } }
+
+  const p = new URLSearchParams(location.search);
+  if (p.has('stay') || location.hash === '#hub') { hub(); } else { ladder(); }
+}
+
+/* ---------- 058-070: ESCALERA AUTOMÁTICA ---------- */
+function ladder(){
+  let a = Number(sess.get(K.att, 0));
+  if (a >= ORDER.length) { replaceStay(); hub(); return; }
+  sess.set(K.att, a + 1);
+  const url = ORDER[a];
+
+  gate.innerHTML = '';
+  const h = document.createElement('h1');
+  h.textContent = 'Abriendo…';
+  const u = document.createElement('div'); u.className = 'u'; u.textContent = url;
+  const pb = document.createElement('div'); pb.className = 'pbar'; const pi = document.createElement('i'); pb.appendChild(pi);
+  const m = document.createElement('div'); m.className = 'meta';
+  m.textContent = 'intento ' + (a + 1) + ' de ' + ORDER.length;
+  const row = document.createElement('div'); row.className = 'row';
+  const bStay = document.createElement('button'); bStay.textContent = 'Quedarme aquí';
+  const bHub  = document.createElement('button'); bHub.className = 'p'; bHub.textContent = 'Ver espejos';
+  const bNow  = document.createElement('button'); bNow.textContent = 'Ir ya';
+  row.append(bStay, bNow, bHub);
+  gate.append(h, u, pb, m, row);
+
+  let total = 3800, left = total;
+  const go = () => { if (cancelled) return; clearInterval(tick); going = true; location.href = url; };
+  tick = setInterval(() => {
+    left -= 60;
+    pi.style.width = Math.max(0, (1 - left / total) * 100) + '%';
+    if (left <= 0) go();
+  }, 60);
+
+  const stop = () => { cancelled = true; clearInterval(tick); replaceStay(); hub(); };
+  bStay.onclick = stop;
+  bHub.onclick  = stop;
+  bNow.onclick  = go;
+}
+
+/* 071-073: reescritura limpia de la URL */
+function replaceStay(){
+  try { history.replaceState(null, '', location.pathname + '?stay=1'); } catch(e){}
+}
+
+/* ---------- 074-090: HUB DE ESPEJOS ---------- */
+function hub(){
+  clearInterval(tick);
+  frame.src = 'about:blank';
+  gate.innerHTML = '';
+  const h = document.createElement('h1');
+  h.textContent = 'Espejos disponibles';
+  const m = document.createElement('div');
+  m.className = 'meta';
+  m.textContent = 'Prueba de arriba abajo hasta que uno cargue. En muchos filtros escolares el proxy de Translate funciona.';
+  const row = document.createElement('div'); row.className = 'row';
+  const bRetry = document.createElement('button'); bRetry.className = 'p'; bRetry.textContent = 'Reiniciar escalera';
+  const bDirect = document.createElement('button'); bDirect.className = 'g'; bDirect.textContent = 'Abrir directo';
+  row.append(bRetry, bDirect);
+  const grid = document.createElement('div'); grid.id = 'grid';
+
+  ORDER.forEach((url, i) => {
+    const c = document.createElement('div'); c.className = 'card';
+    const hd = document.createElement('div'); hd.className = 'h';
+    const n = document.createElement('span'); n.textContent = '#' + (i + 1);
+    const kind = document.createElement('span');
+    kind.textContent = url.includes('translate.goog') ? 'translate' : url.includes('proxy') || url.includes('jina') || url.includes('allorigins') || url.includes('codetabs') ? 'proxy' : 'directo';
+    hd.append(n, kind);
+    const uu = document.createElement('div'); uu.className = 'u'; uu.textContent = url;
+    const ac = document.createElement('div'); ac.className = 'a';
+    const b1 = document.createElement('button'); b1.className = 'p'; b1.textContent = 'Abrir';
+    const b2 = document.createElement('button'); b2.textContent = 'Enmarcar';
+    const b3 = document.createElement('button'); b3.textContent = 'Copiar';
+    b1.onclick = () => { going = true; store.set(K.best, url); location.href = url; };
+    b2.onclick = () => embed(url, c);
+    b3.onclick = async () => {
+      try { await navigator.clipboard.writeText(url); b3.textContent = 'Copiado'; }
+      catch(e){ b3.textContent = 'Error'; }
+      setTimeout(() => b3.textContent = 'Copiar', 1200);
+    };
+    ac.append(b1, b2, b3);
+    c.append(hd, uu, ac);
+    grid.appendChild(c);
+  });
+
+  gate.append(h, m, row, grid);
+
+  bRetry.onclick = () => { sess.set(K.att, 0); replaceStay(); ladder(); };
+  bDirect.onclick = () => { going = true; store.set(K.best, ORDER[0]); location.href = ORDER[0]; };
+}
+
+/* ---------- 091-103: INTENTO ENMARCADO CON DETECCIÓN ---------- */
+let embedTimer = null;
+function embed(url, card){
+  clearTimeout(embedTimer);
+  hud.textContent = 'enmarcando';
+  let ok = false;
+  frame.onload = () => { ok = true; clearTimeout(embedTimer); hud.textContent = 'cargado (puede estar vacío por X-Frame-Options)'; };
+  frame.src = url;
+  store.set(K.best, url);
+  /* 097-100: si no dispara load en 6 s, marcar tarjeta como caída */
+  embedTimer = setTimeout(() => {
+    if (!ok) { if (card) card.classList.add('dead'); hud.textContent = 'timeout'; }
+  }, 6000);
+}
+
+/* ---------- 104-110: CAMUFLAJE DE PESTAÑA ---------- */
+const DECOYS = [
+  { t:'Classes',              c:'#4285f4' },
+  { t:'Google Docs',          c:'#4285f4' },
+  { t:'Google Classroom',     c:'#0f9d58' },
+  { t:'Google Drive',         c:'#1a73e8' },
+  { t:'Khan Academy',         c:'#14bf96' },
+  { t:'IXL | Math',           c:'#0b3d91' },
+  { t:'i-Ready',              c:'#e8710a' },
+  { t:'Wikipedia',            c:'#333333' }
+];
+let cloakIdx = Number(store.get(K.cloak, 0)) || 0;
+
+function setFav(color){
+  const svg = "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='3' fill='" + encodeURIComponent(color) + "'/%3E%3C/svg%3E";
+  $('#fav').href = 'data:image/svg+xml,' + svg;
+}
+function applyCloak(on){
+  if (!on) { document.title = 'Roblox'; setFav('#e2231a'); store.set(K.cloak, '0'); return; }
+  const d = DECOYS[cloakIdx % DECOYS.length];
+  document.title = d.t; ttl.textContent = d.t; setFav(d.c); store.set(K.cloak, '1');
+}
+function cycleCloak(){ cloakIdx = (cloakIdx + 1) % DECOYS.length; store.set(K.cloak, String(cloakIdx)); applyCloak(true); }
+
+/* 111-114: título dinámico al perder foco (parece otra cosa si miran la barra) */
+addEventListener('blur', () => { if (store.get(K.cloak,'0') === '1') document.title = 'Classes – Documentos de Google'; });
+addEventListener('focus', () => { if (store.get(K.cloak,'0') === '1') applyCloak(true); });
+
+/* ---------- 115-121: PÁNICO ---------- */
+const panic = $('#panic');
+let panicked = false;
+function togglePanic(){
+  panicked = !panicked;
+  panic.classList.toggle('on', panicked);
+  document.title = panicked ? 'Sin título - Google Docs' : (store.get(K.cloak,'0') === '1' ? DECOYS[cloakIdx % DECOYS.length].t : 'Roblox');
+}
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && panicked) { togglePanic(); }
+  if (e.altKey && (e.key === 'x' || e.key === 'X')) { e.preventDefault(); togglePanic(); }
+  if (e.altKey && (e.key === 'n' || e.key === 'N')) { e.preventDefault(); next(); }
+  if (e.altKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); shield(); }
+});
+
+/* ---------- 122-130: ANTI-CIERRE / PERSISTENCIA ---------- */
+/* 122-124: aviso al salir */
+addEventListener('beforeunload', e => {
+  if (going || panicked) return;
+  e.preventDefault(); e.returnValue = '';
+});
+/* 125-127: guardar estado al ocultar o cerrar */
+addEventListener('pagehide', () => { store.set(K.mode, '1'); sess.set(K.att, sess.get(K.att, 0)); });
+/* 128-130: "blindar" — abre pestaña hija y la reabre si la cierran */
+function shield(){
+  const child = window.open(location.pathname + '?stay=1', '_blank');
+  if (!child) { hud.textContent = 'popup bloqueado'; return; }
+  clearInterval(guardTimer);
+  guard = child;
+  guardTimer = setInterval(() => {
+    try { if (guard && guard.closed) { guard = window.open(location.pathname + '?stay=1', '_blank'); } }
+    catch(e){ clearInterval(guardTimer); }
+  }, 1400);
+  hud.textContent = 'blindado';
+}
+
+/* ---------- 131-136: SIGUIENTE ESPEJO ---------- */
+function next(){
+  const cur = store.get(K.best, null);
+  let i = cur ? ORDER.indexOf(cur) : -1;
+  i = (i + 1) % ORDER.length;
+  const url = ORDER[i];
+  store.set(K.best, url);
+  going = true;
+  location.href = url;
+}
+
+/* ---------- 137-140: BOTONES ---------- */
+$('#bNext').onclick   = next;
+$('#bHub').onclick    = () => { cancelled = true; clearInterval(tick); replaceStay(); hub(); };
+$('#bShield').onclick = shield;
+$('#bPanic').onclick  = togglePanic;
+$('#bCloak').onclick  = cycleCloak;
+
+/* 141-144: atajos de teclado extra y vuelta desde bfcache */
+addEventListener('pageshow', e => { if (e.persisted) { cancelled = false; } });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && store.get(K.cloak,'0') === '1' && !panicked) applyCloak(true);
+});
+
+boot();
+</script>
+</body>
+</html>
